@@ -55,14 +55,11 @@ func (sub *AddSubcommand) RunAdd(inputCsv *InputCsv, outputCsvWriter OutputCsvWr
 }
 
 func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *template.Template, name string, prepend bool) {
-	add := func(row []string, s string) []string {
-		switch prepend {
-		case true:
-			row = slices.Insert(row, 0, s)
-		default:
-			row = append(row, s)
+	add := func(s []string, v string) []string {
+		if prepend {
+			return slices.Insert(s, 0, v)
 		}
-		return row
+		return append(s, v)
 	}
 
 	// Read and write header.
