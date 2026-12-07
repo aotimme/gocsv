@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"text/tabwriter"
 	"time"
@@ -87,14 +88,15 @@ func exitTerseUsage() {
 
 // Keep this in sync with the README.
 func usage() string {
-	usage := "GoCSV is a command line CSV processing tool.\n"
-	usage += version() + "\n"
-	usage += "Subcommands:\n"
+	var usage strings.Builder
+	usage.WriteString("GoCSV is a command line CSV processing tool.\n")
+	usage.WriteString(version() + "\n")
+	usage.WriteString("Subcommands:\n")
 	for _, subcommand := range subcommands {
-		usage += usageForSubcommand(subcommand)
+		usage.WriteString(usageForSubcommand(subcommand))
 	}
-	usage += "See https://github.com/aotimme/gocsv for more documentation."
-	return usage
+	usage.WriteString("See https://github.com/aotimme/gocsv for more documentation.")
+	return usage.String()
 }
 
 func version() string {
@@ -102,29 +104,29 @@ func version() string {
 		return fmt.Sprintf("Version: %s (%s)", VERSION, GIT_HASH)
 	}
 
-	s := ""
+	var s strings.Builder
 	if bi, ok := debug.ReadBuildInfo(); ok {
-		s += "go:\t" + bi.GoVersion + "\n"
+		s.WriteString("go:\t" + bi.GoVersion + "\n")
 		for _, x := range bi.Settings {
 			if x.Key == "vcs.revision" {
 				// short hash
-				s += "vcs.revision:\t" + x.Value[:7] + "\n"
+				s.WriteString("vcs.revision:\t" + x.Value[:7] + "\n")
 			}
 			if x.Key == "vcs.time" {
 				t, _ := time.Parse(time.RFC3339, x.Value)
 				t = t.Local()
-				s += "vcs.time:\t" + t.Format(time.RFC3339) + "\n"
+				s.WriteString("vcs.time:\t" + t.Format(time.RFC3339) + "\n")
 			}
 			if x.Key == "vcs.modified" {
-				s += "vcs.modified:\t" + x.Value + "\n"
+				s.WriteString("vcs.modified:\t" + x.Value + "\n")
 			}
 		}
 	}
-	s += "local-build:\t" + time.Now().Format(time.RFC3339)
+	s.WriteString("local-build:\t" + time.Now().Format(time.RFC3339))
 
 	buf := &bytes.Buffer{}
 	w := tabwriter.NewWriter(buf, 0, 0, 1, ' ', 0)
-	fmt.Fprint(w, s)
+	fmt.Fprint(w, s.String())
 	w.Flush()
 
 	return buf.String()
@@ -190,10 +192,5 @@ func MatchesSubcommand(sub Subcommand, name string) bool {
 	if name == sub.Name() {
 		return true
 	}
-	for _, alias := range sub.Aliases() {
-		if alias == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(sub.Aliases(), name)
 }

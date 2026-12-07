@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"slices"
 
 	"github.com/aotimme/gocsv/csv"
 )
@@ -100,13 +101,7 @@ func GetInputCsvsOrPanic(filenames []string, numInputCsvs int) (csvs []*InputCsv
 }
 
 func GetInputCsvs(filenames []string, numInputCsvs int) (csvs []*InputCsv, err error) {
-	hasDash := false
-	for _, filename := range filenames {
-		if filename == "-" {
-			hasDash = true
-			break
-		}
-	}
+	hasDash := slices.Contains(filenames, "-")
 	if numInputCsvs == -1 {
 		if len(filenames) == 0 {
 			csvs = make([]*InputCsv, 1)

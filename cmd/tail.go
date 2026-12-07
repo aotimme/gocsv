@@ -40,8 +40,8 @@ func (sub *TailSubcommand) RunTail(inputCsv *InputCsv, outputCsvWriter OutputCsv
 		fmt.Fprintln(os.Stderr, "Invalid argument to -n")
 		os.Exit(1)
 	}
-	if strings.HasPrefix(sub.numRowsStr, "+") {
-		numRowsStr := strings.TrimPrefix(sub.numRowsStr, "+")
+	if after, ok := strings.CutPrefix(sub.numRowsStr, "+"); ok {
+		numRowsStr := after
 		numRows, err := strconv.Atoi(numRowsStr)
 		if err != nil {
 			ExitWithError(err)
@@ -67,10 +67,7 @@ func TailFromBottom(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, numRows
 	outputCsvWriter.Write(rows[0])
 
 	// Write rows.
-	startRow := len(rows) - numRows
-	if startRow < 1 {
-		startRow = 1
-	}
+	startRow := max(len(rows)-numRows, 1)
 	for i := startRow; i < len(rows); i++ {
 		outputCsvWriter.Write(rows[i])
 	}
