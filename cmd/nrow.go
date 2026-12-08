@@ -33,7 +33,7 @@ func GetNrow(inputCsv *InputCsv) {
 	}
 
 	numRows := 0
-	for {
+	for ; ; numRows++ {
 		_, err := inputCsv.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -42,7 +42,7 @@ func GetNrow(inputCsv *InputCsv) {
 				ExitWithError(err)
 			}
 		}
-		numRows++
+
 	}
 	fmt.Println(numRows)
 }
