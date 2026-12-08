@@ -1,6 +1,20 @@
 package cmd
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"strings"
+
+	"github.com/aotimme/gocsv/csv"
+)
+
+func newTestInputCsv(data string) *InputCsv {
+	ic := new(InputCsv)
+	ic.bufReader = bufio.NewReader(strings.NewReader(strings.TrimSpace(data)))
+	ic.reader = csv.NewReader(ic.bufReader)
+	ic.reader.TrimLeadingSpace = true
+	return ic
+}
 
 type testOutputCsv struct {
 	rows [][]string

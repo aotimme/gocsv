@@ -1,22 +1,14 @@
 package cmd
 
-import (
-	"bufio"
-	"strings"
-
-	"github.com/aotimme/gocsv/csv"
-)
-
-const data = `A,B
+const data = `
+A,B
 1,i
 2,ii
 3,iii
 `
 
 func ExampleGetDimensions_asText() {
-	ic := new(InputCsv)
-	ic.bufReader = bufio.NewReader(strings.NewReader(data))
-	ic.reader = csv.NewReader(ic.bufReader)
+	ic := newTestInputCsv(data)
 
 	GetDimensions(ic, false)
 	// Output:
@@ -26,9 +18,7 @@ func ExampleGetDimensions_asText() {
 }
 
 func ExampleGetDimensions_asCsv() {
-	ic := new(InputCsv)
-	ic.bufReader = bufio.NewReader(strings.NewReader(data))
-	ic.reader = csv.NewReader(ic.bufReader)
+	ic := newTestInputCsv(data)
 
 	GetDimensions(ic, true)
 	// Output:

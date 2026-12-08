@@ -211,18 +211,6 @@ func GetBaseFilenameWithoutExtension(filename string) string {
 	return strings.TrimSuffix(baseFilename, extension)
 }
 
-func concat(outrow, row1, row2 []string) {
-	i := 0
-	for _, elem := range row1 {
-		outrow[i] = elem
-		i++
-	}
-	for _, elem := range row2 {
-		outrow[i] = elem
-		i++
-	}
-}
-
 // commandError unwinds command execution so deferred output cleanup runs before
 // Main reports the error and exits. Other panics retain their normal behavior.
 type commandError struct {
