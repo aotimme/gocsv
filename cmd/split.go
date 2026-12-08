@@ -85,7 +85,7 @@ func Split(inputCsv *InputCsv, maxRows int, filenameBase string, width int) {
 	outputCsv = NewFileOutputCsvFromInputCsv(inputCsv, curFile)
 	outputCsv.Write(header)
 
-	for {
+	for ; ; numRowsWritten++ {
 		row, err := inputCsv.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -109,6 +109,5 @@ func Split(inputCsv *InputCsv, maxRows int, filenameBase string, width int) {
 		}
 
 		outputCsv.Write(row)
-		numRowsWritten++
 	}
 }
