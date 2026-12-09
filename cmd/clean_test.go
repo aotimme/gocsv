@@ -17,7 +17,7 @@ func TestClean(t *testing.T) {
 		{
 			"defaults",
 			CleanSubcommand{},
-			"<BOM>A  ¶1  ¶2,ii ¶  ¶4,iv,four¶5,v,five,¶¶¶",
+			"<BOM>A  ¶1  ¶2,ii ¶  ¶4,iv,four¶5,v,five,¶¶¶", // the 5-record has an empty field at the end
 			"<BOM>A,,¶1,,¶2,ii,¶,,¶4,iv,four¶5,v,five¶",
 		},
 		{
@@ -57,8 +57,10 @@ func TestClean(t *testing.T) {
 	}
 }
 
-// _newIC is like newTestInputCsv, but doesn't do any
-// pre-processing/normaizing.
+// _newIC is like newTestInputCsv, but doesn't trim the end
+// of the string, which the clean tests need to assert that
+// Clean preserves or trims emtpy records at the end according
+// to the subcommand's configuration.
 func _newIC(rawData string) *InputCsv {
 	ic := new(InputCsv)
 	ic.bufReader = bufio.NewReader(strings.NewReader(rawData))
