@@ -44,9 +44,7 @@ func GetNcol(inputCsv *InputCsv) {
 				ExitWithError(err)
 			}
 		}
-		if len(row) > numColumns {
-			numColumns = len(row)
-		}
+		numColumns = max(numColumns, len(row))
 	}
 	fmt.Println(numColumns)
 }

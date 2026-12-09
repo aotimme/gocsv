@@ -75,14 +75,10 @@ func UniqueifySortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWrite
 		ExitWithError(err)
 	}
 
-	shellRow := make([]string, len(header)+1)
-
 	columnIndices := GetIndicesForColumnsOrPanic(header, columns)
 
 	// Write header.
-	copy(shellRow, header)
-	shellRow[len(shellRow)-1] = "Count"
-	outputCsvWriter.Write(shellRow)
+	outputCsvWriter.Write(append(header, "Count"))
 
 	// Read and write first row.
 	lastRow, err := inputCsv.Read()
@@ -108,16 +104,12 @@ func UniqueifySortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWrite
 		if rowMatchesOnIndices(row, lastRow, columnIndices) {
 			numInRun++
 		} else {
-			copy(shellRow, lastRow)
-			shellRow[len(shellRow)-1] = strconv.Itoa(numInRun)
-			outputCsvWriter.Write(shellRow)
+			outputCsvWriter.Write(append(lastRow, strconv.Itoa(numInRun)))
 			lastRow = row
 			numInRun = 1
 		}
 	}
-	copy(shellRow, lastRow)
-	shellRow[len(shellRow)-1] = strconv.Itoa(numInRun)
-	outputCsvWriter.Write(shellRow)
+	outputCsvWriter.Write(append(lastRow, strconv.Itoa(numInRun)))
 }
 
 func UniqueifySorted(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, columns []string) {
@@ -219,20 +211,14 @@ func UniqueifyUnsortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWri
 		}
 	}
 
-	shellRow := make([]string, len(imc.header)+1)
-	copy(shellRow, imc.header)
-	shellRow[len(shellRow)-1] = "Count"
-
 	// Write header.
-	outputCsvWriter.Write(shellRow)
+	outputCsvWriter.Write(append(imc.header, "Count"))
 
 	// Write unique rows with count.
 	for rowIndex, row := range imc.rows {
 		count, ok := rowIndexToCount[rowIndex]
 		if ok {
-			copy(shellRow, row)
-			shellRow[len(shellRow)-1] = strconv.Itoa(count)
-			outputCsvWriter.Write(shellRow)
+			outputCsvWriter.Write(append(row, strconv.Itoa(count)))
 		}
 	}
 }

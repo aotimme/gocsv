@@ -170,7 +170,7 @@ func (imc *InMemoryCsv) SortRows(columnIndices []int, columnTypes []ColumnType, 
 func (imc *InMemoryCsv) SampleRowIndicesWithReplacement(numRows int, r *rand.Rand) []int {
 	totalRows := imc.NumRows()
 	retval := make([]int, numRows)
-	for i := 0; i < numRows; i++ {
+	for i := range numRows {
 		retval[i] = r.Intn(totalRows)
 	}
 	return retval
@@ -180,7 +180,7 @@ func (imc *InMemoryCsv) SampleRowIndicesWithoutReplacement(numRows int, r *rand.
 	totalRows := imc.NumRows()
 	permuted := r.Perm(totalRows)
 	retval := make([]int, numRows)
-	for i := 0; i < numRows; i++ {
+	for i := range numRows {
 		retval[i] = permuted[i]
 	}
 	return retval
@@ -209,7 +209,7 @@ func (imc *InMemoryCsv) PrintStats() {
 	wg.Add(numColumns)
 
 	// Process each column concurrently
-	for i := 0; i < numColumns; i++ {
+	for i := range numColumns {
 		go func(columnIndex int) {
 			defer wg.Done()
 			bufferedWriter := bufio.NewWriter(&buffers[columnIndex])
@@ -222,7 +222,7 @@ func (imc *InMemoryCsv) PrintStats() {
 	wg.Wait()
 
 	// Print all column stats in order
-	for i := 0; i < numColumns; i++ {
+	for i := range numColumns {
 		fmt.Print(buffers[i].String())
 	}
 
@@ -295,10 +295,7 @@ func (imc *InMemoryCsv) FprintStatsForColumnAsInt(w io.Writer, columnIndex int) 
 	fmt.Fprintf(w, "  Median: %f\n", ics.median)
 	fmt.Fprintf(w, "  Standard Deviation: %f\n", ics.stdev)
 	fmt.Fprintf(w, "  Unique values: %d\n", len(ics.valueCounts))
-	numFrequent := 5
-	if numFrequent > len(ics.valueCounts) {
-		numFrequent = len(ics.valueCounts)
-	}
+	numFrequent := min(5, len(ics.valueCounts))
 	fmt.Fprintf(w, "  %d most frequent values:\n", numFrequent)
 	for i := 0; i < numFrequent; i++ {
 		fmt.Fprintf(w, "      %d: %d\n", ics.valueCounts[i].value, ics.valueCounts[i].count)
@@ -434,10 +431,7 @@ func (imc *InMemoryCsv) FprintStatsForColumnAsFloat(w io.Writer, columnIndex int
 	fmt.Fprintf(w, "  Median: %f\n", fcs.median)
 	fmt.Fprintf(w, "  Standard Deviation: %f\n", fcs.stdev)
 	fmt.Fprintf(w, "  Unique values: %d\n", len(fcs.valueCounts))
-	numFrequent := 5
-	if numFrequent > len(fcs.valueCounts) {
-		numFrequent = len(fcs.valueCounts)
-	}
+	numFrequent := min(5, len(fcs.valueCounts))
 	fmt.Fprintf(w, "  %d most frequent values:\n", numFrequent)
 	for i := 0; i < numFrequent; i++ {
 		fmt.Fprintf(w, "      %f: %d\n", fcs.valueCounts[i].value, fcs.valueCounts[i].count)
@@ -581,10 +575,7 @@ func (imc *InMemoryCsv) FprintStatsForColumnAsDatetimeWithFormat(w io.Writer, co
 	fmt.Fprintf(w, "  Min: %s\n", dcs.min.Format(format))
 	fmt.Fprintf(w, "  Max: %s\n", dcs.max.Format(format))
 	fmt.Fprintf(w, "  Unique values: %d\n", len(dcs.valueCounts))
-	numFrequent := 5
-	if numFrequent > len(dcs.valueCounts) {
-		numFrequent = len(dcs.valueCounts)
-	}
+	numFrequent := min(5, len(dcs.valueCounts))
 	fmt.Fprintf(w, "  %d most frequent values:\n", numFrequent)
 	for i := 0; i < numFrequent; i++ {
 		fmt.Fprintf(w, "      %s: %d\n", dcs.valueCounts[i].value, dcs.valueCounts[i].count)
@@ -662,10 +653,7 @@ func (imc *InMemoryCsv) FprintStatsForColumnAsString(w io.Writer, columnIndex in
 
 	fmt.Fprintf(w, "  Unique values: %d\n", len(scs.valueCounts))
 	fmt.Fprintf(w, "  Max length: %d\n", scs.maxLength)
-	numFrequent := 5
-	if numFrequent > len(scs.valueCounts) {
-		numFrequent = len(scs.valueCounts)
-	}
+	numFrequent := min(5, len(scs.valueCounts))
 	fmt.Fprintf(w, "  %d most frequent values:\n", numFrequent)
 	for i := 0; i < numFrequent; i++ {
 		fmt.Fprintf(w, "      %s: %d\n", scs.valueCounts[i].value, scs.valueCounts[i].count)

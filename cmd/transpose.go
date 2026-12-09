@@ -34,9 +34,9 @@ func (sub *TransposeSubcommand) RunTranspose(inputCsv *InputCsv, outputCsvWriter
 	numColumns := imc.NumColumns()
 
 	outrow := make([]string, numRows+1)
-	for j := 0; j < numColumns; j++ {
+	for j := range numColumns {
 		outrow[0] = imc.header[j]
-		for i := 0; i < numRows; i++ {
+		for i := range numRows {
 			outrow[i+1] = imc.rows[i][j]
 		}
 		outputCsvWriter.Write(outrow)

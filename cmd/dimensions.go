@@ -37,7 +37,7 @@ func GetDimensions(inputCsv *InputCsv, asCsv bool) {
 	numColumns := len(header)
 
 	numRows := 0
-	for {
+	for ; ; numRows++ {
 		_, err := inputCsv.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -46,7 +46,6 @@ func GetDimensions(inputCsv *InputCsv, asCsv bool) {
 				ExitWithError(err)
 			}
 		}
-		numRows++
 	}
 
 	if asCsv {

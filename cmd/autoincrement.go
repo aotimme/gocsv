@@ -43,27 +43,17 @@ func (sub *AutoincrementSubcommand) RunAutoincrement(inputCsv *InputCsv, outputC
 }
 
 func AutoIncrement(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, name string, seed int, prepend bool) {
+	add := adder(prepend)
+
 	// Read and write header.
 	header, err := inputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
-	numInputColumns := len(header)
-	shellRow := make([]string, numInputColumns+1)
-	if prepend {
-		shellRow[0] = name
-		for i, elem := range header {
-			shellRow[i+1] = elem
-		}
-	} else {
-		copy(shellRow, header)
-		shellRow[numInputColumns] = name
-	}
-	outputCsvWriter.Write(shellRow)
+	outputCsvWriter.Write(add(header, name))
 
 	// Write rows with autoincrement.
-	inc := seed
-	for {
+	for inc := seed; ; inc++ {
 		row, err := inputCsv.Read()
 		if err != nil {
 			if err == io.EOF {
@@ -72,17 +62,6 @@ func AutoIncrement(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, name str
 				ExitWithError(err)
 			}
 		}
-		incStr := strconv.Itoa(inc)
-		if prepend {
-			shellRow[0] = incStr
-			for i, elem := range row {
-				shellRow[i+1] = elem
-			}
-		} else {
-			copy(shellRow, row)
-			shellRow[numInputColumns] = incStr
-		}
-		inc++
-		outputCsvWriter.Write(shellRow)
+		outputCsvWriter.Write(add(row, strconv.Itoa(inc)))
 	}
 }
