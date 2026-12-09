@@ -100,10 +100,12 @@ func usage() string {
 }
 
 func version() string {
+	// Official build version
 	if VERSION != "" && GIT_HASH != "" {
 		return fmt.Sprintf("Version: %s (%s)", VERSION, GIT_HASH)
 	}
 
+	// Local dev version
 	var s strings.Builder
 	if bi, ok := debug.ReadBuildInfo(); ok {
 		s.WriteString("go:\t" + bi.GoVersion + "\n")
