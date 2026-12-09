@@ -67,7 +67,7 @@ func TailFromBottom(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, numRows
 	outputCsvWriter.Write(rows[0])
 
 	// Write rows.
-	startRow := max(len(rows)-numRows, 1)
+	startRow := max(1, len(rows)-numRows)
 	for i := startRow; i < len(rows); i++ {
 		outputCsvWriter.Write(rows[i])
 	}
