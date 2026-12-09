@@ -1,6 +1,6 @@
 package cmd
 
-const data = `
+const dimensionsData = `
 A,B
 1,i
 2,ii
@@ -8,7 +8,7 @@ A,B
 `
 
 func ExampleGetDimensions_asText() {
-	ic := newTestInputCsv(data)
+	ic := newTestInputCsv(dimensionsData)
 
 	GetDimensions(ic, false)
 	// Output:
@@ -18,7 +18,7 @@ func ExampleGetDimensions_asText() {
 }
 
 func ExampleGetDimensions_asCsv() {
-	ic := newTestInputCsv(data)
+	ic := newTestInputCsv(dimensionsData)
 
 	GetDimensions(ic, true)
 	// Output:
