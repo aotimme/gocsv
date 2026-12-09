@@ -101,7 +101,6 @@ func GetInputCsvsOrPanic(filenames []string, numInputCsvs int) (csvs []*InputCsv
 }
 
 func GetInputCsvs(filenames []string, numInputCsvs int) (csvs []*InputCsv, err error) {
-	hasDash := slices.Contains(filenames, "-")
 	if numInputCsvs == -1 {
 		if len(filenames) == 0 {
 			csvs = make([]*InputCsv, 1)
@@ -133,7 +132,7 @@ func GetInputCsvs(filenames []string, numInputCsvs int) (csvs []*InputCsv, err e
 			return
 		}
 		if len(filenames) == numInputCsvs-1 {
-			if hasDash {
+			if slices.Contains(filenames, "-") {
 				err = errors.New("too few inputs specified")
 				return
 			}
