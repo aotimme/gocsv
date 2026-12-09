@@ -12,7 +12,7 @@ func newTestInputCsv(data string) *InputCsv {
 	ic := new(InputCsv)
 	ic.bufReader = bufio.NewReader(strings.NewReader(strings.TrimSpace(data)))
 	ic.reader = csv.NewReader(ic.bufReader)
-	ic.reader.TrimLeadingSpace = true
+	ic.reader.TrimLeadingSpace = true // normalize any aligned columns
 	return ic
 }
 
