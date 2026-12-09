@@ -54,7 +54,7 @@ func assertRowsEqual(expectedRows, actualRows [][]string) error {
 	return nil
 }
 
-// pre converts notional CSV, like "<BOM>A,B |1,i |2,ii |",
+// pre converts notional CSV, like "<BOM>A,B ¶1,i ¶2,ii ¶",
 // to full CSV:
 //
 //	\ufeffA,B
@@ -64,7 +64,7 @@ func assertRowsEqual(expectedRows, actualRows [][]string) error {
 // Note: post(pre(s)) may not equal s.
 func pre(s string) string {
 	s = strings.ReplaceAll(s, " ", "")
-	s = strings.ReplaceAll(s, "|", "\n")
+	s = strings.ReplaceAll(s, "¶", "\n")
 	s = strings.ReplaceAll(s, "<BOM>", BOM_STRING)
 	return s
 }
@@ -75,11 +75,11 @@ func pre(s string) string {
 //	1,i
 //	2,ii
 //
-// to notional CSV, "<BOM>A,B|1,i|2,ii|".
+// to notional CSV, "<BOM>A,B¶1,i¶2,ii¶".
 //
 // Note: post(pre(s)) may not equal s.
 func post(s string) string {
-	s = strings.ReplaceAll(s, "\n", "|")
+	s = strings.ReplaceAll(s, "\n", "¶")
 	s = strings.ReplaceAll(s, BOM_STRING, "<BOM>")
 	return s
 }

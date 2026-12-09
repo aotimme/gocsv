@@ -17,26 +17,26 @@ func TestClean(t *testing.T) {
 		{
 			"defaults",
 			CleanSubcommand{},
-			"<BOM>A  |1  |2,ii |  |4,iv,four|5,v,five,|||",
-			"<BOM>A,,|1,,|2,ii,|,,|4,iv,four|5,v,five|",
+			"<BOM>A  ¶1  ¶2,ii ¶  ¶4,iv,four¶5,v,five,¶¶¶",
+			"<BOM>A,,¶1,,¶2,ii,¶,,¶4,iv,four¶5,v,five¶",
 		},
 		{
 			"strip BOM",
 			CleanSubcommand{stripBom: true},
-			"<BOM>A,B|",
-			"A,B|",
+			"<BOM>A,B¶",
+			"A,B¶",
 		},
 		{
 			"add BOM",
 			CleanSubcommand{addBom: true},
-			"A,B|",
-			"<BOM>A,B|",
+			"A,B¶",
+			"<BOM>A,B¶",
 		},
 		{
 			"no-trim",
 			CleanSubcommand{noTrim: true},
-			"A,B|1,i|2,ii| | |",
-			"A,B|1,i|2,ii|,|,|",
+			"A,B¶1,i¶2,ii¶ ¶ ¶",
+			"A,B¶1,i¶2,ii¶,¶,¶",
 		},
 	}
 

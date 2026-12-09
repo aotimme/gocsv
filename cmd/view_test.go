@@ -1,6 +1,54 @@
 package cmd
 
-import "testing"
+import (
+	"testing"
+)
+
+const viewData = `
+A,   B,         C
+foo, "bar¶baz", SomeLongWord
+`
+
+func ExampleView_defaults() {
+	ic := newTestInputCsv(pre(viewData))
+
+	View(ic, 0, 0, 0)
+
+	// Output:
+	// +-----+-----+--------------+
+	// | A   | B   | C            |
+	// +-----+-----+--------------+
+	// | foo | bar | SomeLongWord |
+	// |     | baz |              |
+	// +-----+-----+--------------+
+}
+
+func ExampleView_maxWidth() {
+	ic := newTestInputCsv(pre(viewData))
+
+	View(ic, 10, 0, 0)
+
+	// Output:
+	// +-----+-----+------------+
+	// | A   | B   | C          |
+	// +-----+-----+------------+
+	// | foo | bar | SomeLon... |
+	// |     | baz |            |
+	// +-----+-----+------------+
+}
+
+func ExampleView_maxLines() {
+	ic := newTestInputCsv(pre(viewData))
+
+	View(ic, 0, 1, 0)
+
+	// Output:
+	// +-----+-----+--------------+
+	// | A   | B   | C            |
+	// +-----+-----+--------------+
+	// | foo | bar | SomeLongWord |
+	// +-----+-----+--------------+
+}
 
 func TestGetCellWidth(t *testing.T) {
 	testCases := []struct {

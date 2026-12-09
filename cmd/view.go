@@ -142,10 +142,7 @@ func printRow(row []string, columnWidths []int, maxLines int) {
 func getRowHeight(row []string, maxLines int) int {
 	rowHeight := 1
 	for _, cell := range row {
-		cellHeight := getCellHeight(cell, maxLines)
-		if cellHeight > rowHeight {
-			rowHeight = cellHeight
-		}
+		rowHeight = max(rowHeight, getCellHeight(cell, maxLines))
 	}
 	return rowHeight
 }
