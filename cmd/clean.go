@@ -140,11 +140,11 @@ func (sub *CleanSubcommand) Clean(inputCsv *InputCsv) {
 
 		// Handle BOM
 		if sub.stripBom && i == 0 {
-			if strings.HasPrefix(row[0], BOM_STRING) {
+			if after, ok := strings.CutPrefix(row[0], BOM_STRING); ok {
 				if sub.verbose {
 					PrintCleanCheck(i, -1, "Stripping BOM")
 				}
-				shellRow[0] = strings.TrimPrefix(row[0], BOM_STRING)
+				shellRow[0] = after
 			}
 		}
 
