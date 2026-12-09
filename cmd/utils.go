@@ -3,6 +3,7 @@ package cmd
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -209,6 +210,18 @@ func GetBaseFilenameWithoutExtension(filename string) string {
 	baseFilename := filepath.Base(filename)
 	extension := filepath.Ext(baseFilename)
 	return strings.TrimSuffix(baseFilename, extension)
+}
+
+// adder returns an add-function that either prepends or
+// appends elem to row, depending on the initial value
+// of prepend.
+func adder(prepend bool) func(row []string, elem string) []string {
+	return func(row []string, elem string) []string {
+		if prepend {
+			return slices.Insert(row, 0, elem)
+		}
+		return append(row, elem)
+	}
 }
 
 // commandError unwinds command execution so deferred output cleanup runs before

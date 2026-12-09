@@ -3,7 +3,6 @@ package cmd
 import (
 	"flag"
 	"io"
-	"slices"
 	"strconv"
 )
 
@@ -44,12 +43,7 @@ func (sub *AutoincrementSubcommand) RunAutoincrement(inputCsv *InputCsv, outputC
 }
 
 func AutoIncrement(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, name string, seed int, prepend bool) {
-	add := func(s []string, v string) []string {
-		if prepend {
-			return slices.Insert(s, 0, v)
-		}
-		return append(s, v)
-	}
+	add := adder(prepend)
 
 	// Read and write header.
 	header, err := inputCsv.Read()

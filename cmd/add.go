@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"flag"
 	"io"
-	"slices"
 	"strconv"
 	"text/template"
 
@@ -55,12 +54,7 @@ func (sub *AddSubcommand) RunAdd(inputCsv *InputCsv, outputCsvWriter OutputCsvWr
 }
 
 func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *template.Template, name string, prepend bool) {
-	add := func(s []string, v string) []string {
-		if prepend {
-			return slices.Insert(s, 0, v)
-		}
-		return append(s, v)
-	}
+	add := adder(prepend)
 
 	// Read and write header.
 	header, err := inputCsv.Read()
