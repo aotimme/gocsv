@@ -1,10 +1,26 @@
-BenchmarkAdd/prepend-8         	  113878	     10805 ns/op	    4871 B/op	     120 allocs/op
-BenchmarkAdd/append-8          	  112922	     10569 ns/op	    4871 B/op	     120 allocs/op
-BenchmarkAutoInc/prepend-8     	  338954	      3563 ns/op	    1168 B/op	      28 allocs/op
-BenchmarkAutoInc/append-8      	  329655	      3616 ns/op	    1168 B/op	      28 allocs/op
-BenchmarkJoin/left-8         	   77967	     15276 ns/op	    7504 B/op	     115 allocs/op
-BenchmarkJoin/right-8        	   79003	     15241 ns/op	    7504 B/op	     115 allocs/op
-BenchmarkJoin/outer-8        	   88002	     13640 ns/op	    4008 B/op	      77 allocs/op
-BenchmarkJoin/inner-8        	   78415	     15188 ns/op	    7424 B/op	     114 allocs/op
-BenchmarkUnique/sorted_count-8 	  294298	      4029 ns/op	    1248 B/op	      33 allocs/op
-BenchmarkUnique/unsorted_count-8         	  260653	      4587 ns/op	    2216 B/op	      43 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/aotimme/gocsv/cmd
+cpu: Apple M1
+BenchmarkAdd/prepend-8         	  110482	     10673 ns/op	    4871 B/op	     120 allocs/op
+BenchmarkAdd/prepend-8         	  110558	     10621 ns/op	    4871 B/op	     120 allocs/op
+BenchmarkAdd/append-8          	  114691	     10499 ns/op	    4871 B/op	     120 allocs/op
+BenchmarkAdd/append-8          	  114591	     10513 ns/op	    4871 B/op	     120 allocs/op
+BenchmarkAutoInc/prepend-8     	  337587	      3604 ns/op	    1168 B/op	      28 allocs/op
+BenchmarkAutoInc/prepend-8     	  334791	      3611 ns/op	    1168 B/op	      28 allocs/op
+BenchmarkAutoInc/append-8      	  325489	      3648 ns/op	    1168 B/op	      28 allocs/op
+BenchmarkAutoInc/append-8      	  334776	      3613 ns/op	    1168 B/op	      28 allocs/op
+BenchmarkJoin/left-8           	   79142	     15171 ns/op	    7504 B/op	     115 allocs/op
+BenchmarkJoin/left-8           	   78433	     15200 ns/op	    7504 B/op	     115 allocs/op
+BenchmarkJoin/right-8          	   78694	     15320 ns/op	    7504 B/op	     115 allocs/op
+BenchmarkJoin/right-8          	   77810	     15263 ns/op	    7504 B/op	     115 allocs/op
+BenchmarkJoin/outer-8          	   88104	     13661 ns/op	    4008 B/op	      77 allocs/op
+BenchmarkJoin/outer-8          	   87816	     13658 ns/op	    4008 B/op	      77 allocs/op
+BenchmarkJoin/inner-8          	   79214	     15147 ns/op	    7424 B/op	     114 allocs/op
+BenchmarkJoin/inner-8          	   79118	     15118 ns/op	    7424 B/op	     114 allocs/op
+BenchmarkUnique/sorted_count-8 	  295498	      4057 ns/op	    1248 B/op	      33 allocs/op
+BenchmarkUnique/sorted_count-8 	  301878	      4027 ns/op	    1248 B/op	      33 allocs/op
+BenchmarkUnique/unsorted_count-8         	  258838	      4631 ns/op	    2216 B/op	      43 allocs/op
+BenchmarkUnique/unsorted_count-8         	  256016	      4592 ns/op	    2216 B/op	      43 allocs/op
+PASS
+ok  	github.com/aotimme/gocsv/cmd	213.737s
