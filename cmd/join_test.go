@@ -16,7 +16,10 @@ iv,  four`
 
 func ExampleInnerJoin() {
 	left, right := newTestInputCsv(left), newTestInputCsv(right)
-	InnerJoin(left, right, "B", "B")
+	oc := NewOutputCsv()
+	defer oc.FlushOrPanic()
+
+	InnerJoin(left, right, oc, "B", "B")
 
 	// Output:
 	// A,B,B,C
@@ -26,7 +29,10 @@ func ExampleInnerJoin() {
 
 func ExampleOuterJoin() {
 	left, right := newTestInputCsv(left), newTestInputCsv(right)
-	OuterJoin(left, right, "B", "B")
+	oc := NewOutputCsv()
+	defer oc.FlushOrPanic()
+
+	OuterJoin(left, right, oc, "B", "B")
 
 	// Output:
 	// A,B,B,C
@@ -38,7 +44,10 @@ func ExampleOuterJoin() {
 
 func ExampleLeftJoin() {
 	left, right := newTestInputCsv(left), newTestInputCsv(right)
-	LeftJoin(left, right, "B", "B")
+	oc := NewOutputCsv()
+	defer oc.FlushOrPanic()
+
+	LeftJoin(left, right, oc, "B", "B")
 
 	// Output:
 	// A,B,B,C
@@ -49,7 +58,10 @@ func ExampleLeftJoin() {
 
 func ExampleRightJoin() {
 	left, right := newTestInputCsv(left), newTestInputCsv(right)
-	RightJoin(left, right, "B", "B")
+	oc := NewOutputCsv()
+	defer oc.FlushOrPanic()
+
+	RightJoin(left, right, oc, "B", "B")
 
 	// Output:
 	// A,B,B,C

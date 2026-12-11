@@ -60,19 +60,21 @@ func (sub *JoinSubcommand) Run(args []string) {
 	}
 
 	inputCsvs := GetInputCsvsOrPanic(args, 2)
+	outputCsv := NewOutputCsvFromInputCsvs(inputCsvs)
+	defer outputCsv.FlushOrPanic()
 
 	if sub.left {
-		LeftJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		LeftJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else if sub.right {
-		RightJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		RightJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else if sub.outer {
-		OuterJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		OuterJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else {
-		InnerJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		InnerJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	}
 }
 
-func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	leftHeader, err := leftInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
@@ -82,9 +84,6 @@ func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 	rightCsv := NewInMemoryCsvFromInputCsv(rightInputCsv)
 	rightColIndex := GetIndexForColumnOrPanic(rightCsv.header, rightColname)
 	rightCsv.Index(rightColIndex)
-
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
 
 	// Write header.
 	outputCsv.Write(append(leftHeader, rightCsv.header...))
@@ -108,7 +107,7 @@ func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 	}
 }
 
-func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	leftHeader, err := leftInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
@@ -120,9 +119,6 @@ func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname s
 	rightCsv.Index(rightColIndex)
 
 	emptyRightRow := make([]string, len(rightCsv.header))
-
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
 
 	// Write header.
 	outputCsv.Write(append(leftHeader, rightCsv.header...))
@@ -148,7 +144,7 @@ func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname s
 	}
 }
 
-func RightJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func RightJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	rightHeader, err := rightInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
@@ -160,9 +156,6 @@ func RightJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 	leftCsv.Index(leftColIndex)
 
 	emptyLeftRow := make([]string, len(leftCsv.header))
-
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
 
 	// Write header.
 	outputCsv.Write(append(leftCsv.header, rightHeader...))
@@ -188,7 +181,7 @@ func RightJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 	}
 }
 
-func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	// Basically do a left join and then append any rows from the right table
 	// that weren't already included.
 
@@ -207,9 +200,6 @@ func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 
 	// whether the row in the right column has been included already.
 	rightIncludeStatus := make([]bool, len(rightCsv.rows))
-
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
 
 	// Write header.
 	outputCsv.Write(append(leftHeader, rightCsv.header...))

@@ -78,36 +78,36 @@ func BenchmarkAutoInc(b *testing.B) {
 	})
 }
 
-// func BenchmarkJoin(b *testing.B) {
-// 	b.Run("left", func(b *testing.B) {
-// 		for b.Loop() {
-// 			ic1, oc := benchSetup(b)
-// 			ic2, _ := benchSetup(b)
-// 			LeftJoin(ic1, ic2, oc, "A", "A")
-// 		}
-// 	})
-// 	b.Run("right", func(b *testing.B) {
-// 		for b.Loop() {
-// 			ic1, oc := benchSetup(b)
-// 			ic2, _ := benchSetup(b)
-// 			RightJoin(ic1, ic2, oc, "A", "A")
-// 		}
-// 	})
-// 	b.Run("outer", func(b *testing.B) {
-// 		for b.Loop() {
-// 			ic1, oc := benchSetup(b)
-// 			ic2, _ := benchSetup(b)
-// 			OuterJoin(ic1, ic2, oc, "A", "A")
-// 		}
-// 	})
-// 	b.Run("inner", func(b *testing.B) {
-// 		for b.Loop() {
-// 			ic1, oc := benchSetup(b)
-// 			ic2, _ := benchSetup(b)
-// 			InnerJoin(ic1, ic2, oc, "A", "A")
-// 		}
-// 	})
-// }
+func BenchmarkJoin(b *testing.B) {
+	b.Run("left", func(b *testing.B) {
+		for b.Loop() {
+			ic1, oc := benchSetup(b)
+			ic2, _ := benchSetup(b)
+			LeftJoin(ic1, ic2, oc, "A", "A")
+		}
+	})
+	b.Run("right", func(b *testing.B) {
+		for b.Loop() {
+			ic1, oc := benchSetup(b)
+			ic2, _ := benchSetup(b)
+			RightJoin(ic1, ic2, oc, "A", "A")
+		}
+	})
+	b.Run("outer", func(b *testing.B) {
+		for b.Loop() {
+			ic1, oc := benchSetup(b)
+			ic2, _ := benchSetup(b)
+			OuterJoin(ic1, ic2, oc, "A", "A")
+		}
+	})
+	b.Run("inner", func(b *testing.B) {
+		for b.Loop() {
+			ic1, oc := benchSetup(b)
+			ic2, _ := benchSetup(b)
+			InnerJoin(ic1, ic2, oc, "A", "A")
+		}
+	})
+}
 
 func BenchmarkUnique(b *testing.B) {
 	b.Run("sorted count", func(b *testing.B) {
