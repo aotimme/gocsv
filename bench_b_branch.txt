@@ -1,0 +1,10 @@
+BenchmarkAdd/prepend-8         	  107774	     11105 ns/op	    6536 B/op	     130 allocs/op
+BenchmarkAdd/append-8          	  108832	     11030 ns/op	    6536 B/op	     130 allocs/op
+BenchmarkAutoInc/prepend-8     	  291052	      4190 ns/op	    2832 B/op	      38 allocs/op
+BenchmarkAutoInc/append-8      	  291921	      4141 ns/op	    2832 B/op	      38 allocs/op
+BenchmarkJoin/left-8         	   67178	     18117 ns/op	   15504 B/op	     165 allocs/op
+BenchmarkJoin/right-8        	   67827	     18006 ns/op	   15504 B/op	     165 allocs/op
+BenchmarkJoin/outer-8        	   73693	     16329 ns/op	   12008 B/op	     127 allocs/op
+BenchmarkJoin/inner-8        	   67920	     17989 ns/op	   15424 B/op	     164 allocs/op
+BenchmarkUnique/sorted_count-8 	  272644	      4504 ns/op	    2912 B/op	      43 allocs/op
+BenchmarkUnique/unsorted_count-8         	  247290	      4798 ns/op	    2600 B/op	      45 allocs/op
