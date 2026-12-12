@@ -27,8 +27,8 @@ a,b,c,d,e
 `
 
 func benchSetup(b *testing.B) (*InputCsv, *OutputCsv) {
-	b.StopTimer()
-	defer b.StartTimer()
+	// b.StopTimer()
+	// defer b.StartTimer()
 
 	ic := new(InputCsv)
 	ic.bufReader = bufio.NewReader(
