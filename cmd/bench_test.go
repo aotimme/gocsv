@@ -27,8 +27,8 @@ a,b,c,d,e
 `
 
 func benchSetup(b *testing.B) (*InputCsv, *OutputCsv) {
-	// b.StopTimer()
-	// defer b.StartTimer()
+	b.StopTimer()
+	defer b.StartTimer()
 
 	ic := new(InputCsv)
 	ic.bufReader = bufio.NewReader(
@@ -53,7 +53,6 @@ func BenchmarkAdd(b *testing.B) {
 			AddColumn(ic, oc, tmpl, "foo", true)
 		}
 	})
-
 	b.Run("append", func(b *testing.B) {
 		for b.Loop() {
 			ic, oc := benchSetup(b)
@@ -69,7 +68,6 @@ func BenchmarkAutoInc(b *testing.B) {
 			AutoIncrement(ic, oc, "foo", 0, true)
 		}
 	})
-
 	b.Run("append", func(b *testing.B) {
 		for b.Loop() {
 			ic, oc := benchSetup(b)
