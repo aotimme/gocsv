@@ -62,7 +62,7 @@ func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *templa
 	}
 
 	outRow := make([]string, len(header)+1)
-	add := adder2(outRow, prepend)
+	add := adder(outRow, prepend)
 
 	add(header, name)
 	outputCsvWriter.Write(outRow)

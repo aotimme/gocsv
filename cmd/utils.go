@@ -3,7 +3,6 @@ package cmd
 import (
 	"fmt"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -212,22 +211,10 @@ func GetBaseFilenameWithoutExtension(filename string) string {
 	return strings.TrimSuffix(baseFilename, extension)
 }
 
-// adder returns an add-function that either prepends or
-// appends elem to row, depending on the initial value
+// adder returns a function that either prepends or appends
+// elem to row, inside outRow, depending on the initial value
 // of prepend.
-func adder(prepend bool) func(row []string, elem string) []string {
-	return func(row []string, elem string) []string {
-		if prepend {
-			return slices.Insert(row, 0, elem)
-		}
-		return append(row, elem)
-	}
-}
-
-// adder2 returns an add-function that either prepends or
-// appends elem to row, inside outRow, depending on the initial
-// value of prepend.
-func adder2(outRow []string, prepend bool) func(row []string, elem string) {
+func adder(outRow []string, prepend bool) func(row []string, elem string) {
 	lastPos := len(outRow) - 1
 
 	if prepend {
@@ -237,6 +224,7 @@ func adder2(outRow []string, prepend bool) func(row []string, elem string) {
 		}
 
 	}
+
 	return func(row []string, elem string) {
 		copy(outRow, row)
 		outRow[lastPos] = elem

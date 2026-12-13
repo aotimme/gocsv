@@ -78,7 +78,7 @@ func UniqueifySortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWrite
 	columnIndices := GetIndicesForColumnsOrPanic(header, columns)
 
 	outRow := make([]string, len(header)+1)
-	add := adder2(outRow, false)
+	add := adder(outRow, false)
 
 	// Write header.
 	add(header, "Count")
@@ -218,7 +218,7 @@ func UniqueifyUnsortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWri
 	}
 
 	outRow := make([]string, len(imc.header)+1)
-	add := adder2(outRow, false)
+	add := adder(outRow, false)
 
 	// Write header.
 	add(imc.header, "Count")

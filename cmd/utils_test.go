@@ -116,30 +116,7 @@ func TestUtils_adder(t *testing.T) {
 
 	for _, tc := range testCases {
 		outRow := make([]string, len(row)+1)
-		add := adder2(outRow, tc.prepend)
-
-		add(row, "0")
-
-		if !slices.Equal(outRow, tc.want) {
-			t.Errorf("prepend=%-5t got %v; want %v", tc.prepend, outRow, tc.want)
-		}
-	}
-}
-
-func TestUtils_adder2(t *testing.T) {
-	row := []string{"a", "b"}
-
-	testCases := []struct {
-		prepend bool
-		want    []string
-	}{
-		{true, []string{"0", "a", "b"}},
-		{false, []string{"a", "b", "0"}},
-	}
-
-	for _, tc := range testCases {
-		outRow := make([]string, len(row)+1)
-		add := adder2(outRow, tc.prepend)
+		add := adder(outRow, tc.prepend)
 
 		add(row, "0")
 
