@@ -1,6 +1,6 @@
 #!/bin/sh
 
-git cat-file -p foo:bench_a_main.txt > bench_a_main.txt
+# git cat-file -p foo:bench_a_main.txt > bench_a_main.txt
 
 benchstat -format=csv bench_a_main.txt bench_b_branch.txt > benchstat_00.csv
 

@@ -77,8 +77,12 @@ func UniqueifySortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWrite
 
 	columnIndices := GetIndicesForColumnsOrPanic(header, columns)
 
+	outRow := make([]string, len(header)+1)
+	add := adder2(outRow, false)
+
 	// Write header.
-	outputCsvWriter.Write(append(header, "Count"))
+	add(header, "Count")
+	outputCsvWriter.Write(outRow)
 
 	// Read and write first row.
 	lastRow, err := inputCsv.Read()
@@ -104,12 +108,14 @@ func UniqueifySortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWrite
 		if rowMatchesOnIndices(row, lastRow, columnIndices) {
 			numInRun++
 		} else {
-			outputCsvWriter.Write(append(lastRow, strconv.Itoa(numInRun)))
+			add(lastRow, strconv.Itoa(numInRun))
+			outputCsvWriter.Write(outRow)
 			lastRow = row
 			numInRun = 1
 		}
 	}
-	outputCsvWriter.Write(append(lastRow, strconv.Itoa(numInRun)))
+	add(lastRow, strconv.Itoa(numInRun))
+	outputCsvWriter.Write(outRow)
 }
 
 func UniqueifySorted(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, columns []string) {
@@ -211,14 +217,19 @@ func UniqueifyUnsortedWithCount(inputCsv *InputCsv, outputCsvWriter OutputCsvWri
 		}
 	}
 
+	outRow := make([]string, len(imc.header)+1)
+	add := adder2(outRow, false)
+
 	// Write header.
-	outputCsvWriter.Write(append(imc.header, "Count"))
+	add(imc.header, "Count")
+	outputCsvWriter.Write(outRow)
 
 	// Write unique rows with count.
 	for rowIndex, row := range imc.rows {
 		count, ok := rowIndexToCount[rowIndex]
 		if ok {
-			outputCsvWriter.Write(append(row, strconv.Itoa(count)))
+			add(row, strconv.Itoa(count))
+			outputCsvWriter.Write(outRow)
 		}
 	}
 }

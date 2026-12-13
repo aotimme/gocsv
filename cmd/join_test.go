@@ -75,24 +75,27 @@ func ExampleRightJoin() {
 	// ,,iv,four
 }
 
-func TestJoin_concat(t *testing.T) {
-	foo := []string{"1", "2"}
-	bar := []string{"3", "4"}
+func TestJoin_concatter(t *testing.T) {
+	headerA := []string{"A", "B"}
+	headerB := []string{"C", "D"}
 
-	testCases := []struct {
-		a, b []string
-		want []string
-	}{
-		{foo, bar, []string{"1", "2", "3", "4"}},
-		{bar, foo, []string{"3", "4", "1", "2"}},
+	outRow := make([]string, len(headerA)+len(headerB))
+	concat := concatter(outRow)
+
+	concat(headerA, headerB)
+
+	want := append(headerA, headerB...)
+	if !slices.Equal(outRow, want) {
+		t.Errorf("\theader:\tgot %v; want %v", outRow, want)
 	}
 
-	for _, tc := range testCases {
-		outRow := make([]string, len(tc.a)+len(tc.b))
-		concat(outRow, tc.a, tc.b)
+	rowA := []string{"1", "2"}
+	rowB := []string{"3", "4"}
 
-		if !slices.Equal(outRow, tc.want) {
-			t.Errorf("a=%v b=%v, got %v; want %v", tc.a, tc.b, outRow, tc.want)
-		}
+	concat(rowA, rowB)
+
+	want = append(rowA, rowB...)
+	if !slices.Equal(outRow, want) {
+		t.Errorf("\trow:\tgot %v; want %v", outRow, want)
 	}
 }
