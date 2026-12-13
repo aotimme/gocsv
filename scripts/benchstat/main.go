@@ -61,7 +61,7 @@ func main() {
 			case "sec/op":
 				rowFormat = "%s\t% .2e\t% .2e\t% .2e\n"
 			default:
-				rowFormat = "%s\t% 5g\t% 5g\t% 2g\n"
+				rowFormat = "%s\t% 5g\t% 5g\t% 5g\n"
 
 			}
 
