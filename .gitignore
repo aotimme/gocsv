@@ -30,4 +30,4 @@ dist
 
 # Issue debugging
 benchstat*.csv
-benchstat.html
+benchstat.txt

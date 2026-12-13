@@ -13,6 +13,6 @@ gocsv clean benchstat_05.csv \
 | gocsv select -c=1,2,4 \
 > benchstat_10.csv
 
-go run ./scripts/benchstat benchstat_10.csv > benchstat.html
+go run ./scripts/benchstat benchstat_10.csv > benchstat.txt
 
 echo 'done'

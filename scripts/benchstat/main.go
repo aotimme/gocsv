@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"text/tabwriter"
 )
 
 func main() {
@@ -18,16 +19,15 @@ func main() {
 		log.Fatal(err)
 	}
 
-	kinds := []string{"B/op", "allocs/op"}
-	chunks := bytes.Split(b, []byte(",,"))[1:]
+	kinds := []string{"sec/op", "B/op", "allocs/op"}
+	chunks := bytes.Split(b, []byte(",,"))
 	if len(chunks) != len(kinds) {
 		log.Fatalf("got %d chunks; want %d", len(chunks), len(kinds))
 	}
 
-	sb := strings.Builder{}
-	sb.WriteString("<table>")
+	buf := new(bytes.Buffer)
+	w := tabwriter.NewWriter(buf, 0, 0, 2, ' ', 0)
 
-	buf := &bytes.Buffer{}
 	for i, chunk := range chunks {
 		reader := csv.NewReader(bytes.NewReader(chunk))
 		records, err := reader.ReadAll()
@@ -45,57 +45,35 @@ func main() {
 			log.Fatalf("got kind %v; want %v", kind, kinds[i])
 		}
 
-		fmt.Fprintf(
-			buf,
-			`
-			 <thead>
-			 <tr>
-			 <th></th>
-			 <th>main</th>
-			 <th>branch</th>
-			 <th></th>
-			 </tr>
-			 </thead>
-			 <thead>
-			 <tr>
-		     <th>Benchmark</th>
-			 <th>%s</th>
-		     <th>%s</th>
-		     <th>Δ </th>
-		     </tr>
-			 </thead>`,
-			kind, kind,
-		)
+		fmt.Fprintf(w, "\tmain\tissue-101\t\n")
+		fmt.Fprintf(w, "Benchmark\t%s\t%s\tΔ\n", kind, kind)
 
-		buf.WriteString("<tbody>")
 		for _, x := range records[1:] {
 			var (
 				f1, _ = strconv.ParseFloat(x[1], 64)
 				f2, _ = strconv.ParseFloat(x[2], 64)
 				delta = f2 - f1
 
-				rowFormat = `<tr>
-							<td>              %s       </td>
-							<td align="right">%g</td>
-							<td align="right">%g</td>
-							<td align="right">%g</td>
-							</tr>`
+				rowFormat string
 			)
 
-			if kind == "sec/op" {
-				rowFormat = strings.ReplaceAll(rowFormat, "%g", "%.7f")
+			switch kind {
+			case "sec/op":
+				rowFormat = "%s\t% .2e\t% .2e\t% .2e\n"
+			default:
+				rowFormat = "%s\t% 5g\t% 5g\t% 2g\n"
+
 			}
 
-			fmt.Fprintf(buf, rowFormat, x[0], f1, f2, delta)
+			fmt.Fprintf(w, rowFormat, x[0], f1, f2, delta)
 		}
-		buf.WriteString("</tbody>")
-
-		sb.WriteString(buf.String())
-
-		buf.Reset()
 	}
+	w.Flush()
 
-	sb.WriteString("</table>")
+	s := buf.String()
 
-	fmt.Println(sb.String())
+	// reIntermediateHeader := regexp.MustCompile("(\n +main)")
+
+	s = strings.ReplaceAll(s, "\n                         main", "\n\n                         main")
+	fmt.Println(s)
 }
