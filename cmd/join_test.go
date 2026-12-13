@@ -1,5 +1,10 @@
 package cmd
 
+import (
+	"slices"
+	"testing"
+)
+
 const (
 	left = `
 A, B
@@ -68,4 +73,26 @@ func ExampleRightJoin() {
 	// 2,ii,ii,two
 	// 3,iii,iii,three
 	// ,,iv,four
+}
+
+func TestJoin_concat(t *testing.T) {
+	foo := []string{"1", "2"}
+	bar := []string{"3", "4"}
+
+	testCases := []struct {
+		a, b []string
+		want []string
+	}{
+		{foo, bar, []string{"1", "2", "3", "4"}},
+		{bar, foo, []string{"3", "4", "1", "2"}},
+	}
+
+	for _, tc := range testCases {
+		outRow := make([]string, len(tc.a)+len(tc.b))
+		concat(outRow, tc.a, tc.b)
+
+		if !slices.Equal(outRow, tc.want) {
+			t.Errorf("a=%v b=%v, got %v; want %v", tc.a, tc.b, outRow, tc.want)
+		}
+	}
 }
