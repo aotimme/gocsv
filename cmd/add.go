@@ -54,14 +54,18 @@ func (sub *AddSubcommand) RunAdd(inputCsv *InputCsv, outputCsvWriter OutputCsvWr
 }
 
 func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *template.Template, name string, prepend bool) {
-	add := adder(prepend)
 
 	// Read and write header.
 	header, err := inputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
-	outputCsvWriter.Write(add(header, name))
+
+	outRow := make([]string, len(header)+1)
+	add := adder2(outRow, prepend)
+
+	add(header, name)
+	outputCsvWriter.Write(outRow)
 
 	// Create the holding map for the template data.
 	templateData := make(map[string]string)
@@ -90,6 +94,7 @@ func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *templa
 		}
 
 		newElem := rendered.String()
-		outputCsvWriter.Write(add(row, newElem))
+		add(row, newElem)
+		outputCsvWriter.Write(outRow)
 	}
 }

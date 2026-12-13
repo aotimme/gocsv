@@ -224,6 +224,25 @@ func adder(prepend bool) func(row []string, elem string) []string {
 	}
 }
 
+// adder2 returns an add-function that either prepends or
+// appends elem to row, inside outRow, depending on the initial
+// value of prepend.
+func adder2(outRow []string, prepend bool) func(row []string, elem string) {
+	lastPos := len(outRow) - 1
+
+	if prepend {
+		return func(row []string, elem string) {
+			outRow[0] = elem
+			copy(outRow[1:], row)
+		}
+
+	}
+	return func(row []string, elem string) {
+		copy(outRow, row)
+		outRow[lastPos] = elem
+	}
+}
+
 // commandError unwinds command execution so deferred output cleanup runs before
 // Main reports the error and exits. Other panics retain their normal behavior.
 type commandError struct {

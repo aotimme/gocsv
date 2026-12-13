@@ -43,14 +43,17 @@ func (sub *AutoincrementSubcommand) RunAutoincrement(inputCsv *InputCsv, outputC
 }
 
 func AutoIncrement(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, name string, seed int, prepend bool) {
-	add := adder(prepend)
-
 	// Read and write header.
 	header, err := inputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
-	outputCsvWriter.Write(add(header, name))
+
+	outRow := make([]string, len(header)+1)
+	add := adder2(outRow, prepend)
+
+	add(header, name)
+	outputCsvWriter.Write(outRow)
 
 	// Write rows with autoincrement.
 	for inc := seed; ; inc++ {
@@ -62,6 +65,7 @@ func AutoIncrement(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, name str
 				ExitWithError(err)
 			}
 		}
-		outputCsvWriter.Write(add(row, strconv.Itoa(inc)))
+		add(row, strconv.Itoa(inc))
+		outputCsvWriter.Write(outRow)
 	}
 }
