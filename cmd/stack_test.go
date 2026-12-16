@@ -1,7 +1,6 @@
 package cmd
 
 import (
-	"fmt"
 	"testing"
 )
 
@@ -42,6 +41,9 @@ A,B
 }
 
 func TestStack_mismatchedHeaders(t *testing.T) {
+	debug := DEBUG
+	defer func() { DEBUG = debug }()
+
 	DEBUG = true // ExitWithError, panic the raw error
 
 	csv1 := newTestInputCsv(`
@@ -54,10 +56,13 @@ B,C
 `)
 
 	defer func() {
-		if r := recover(); r != nil {
-			if fmt.Sprintf("%s", r) != "headers do not match" {
-				t.Errorf("got %s; want \"headers do not match\"", r)
-			}
+		r := recover()
+		if r == nil {
+			t.Fatal("expected panic for mismatched headers")
+		}
+		err, ok := r.(error)
+		if !ok || err.Error() != "headers do not match" {
+			t.Errorf("got %v; want \"headers do not match\"", r)
 		}
 	}()
 
