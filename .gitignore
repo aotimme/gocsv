@@ -27,7 +27,3 @@ _testmain.go
 .DS_Store
 bin
 dist
-
-# Issue debugging
-benchstat*.csv
-benchstat.txt
