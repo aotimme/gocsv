@@ -1,8 +1,10 @@
+// go test ./cmd -bench=. -benchmem [-pauseSetupTimer -benchtime=1000x]
 package cmd
 
 import (
 	"bufio"
 	"encoding/csv"
+	"flag"
 	"io"
 	"strings"
 	"testing"
@@ -12,23 +14,38 @@ import (
 	internalCsv "github.com/aotimme/gocsv/csv"
 )
 
+var pauseSetupTimerFlag = flag.Bool("pauseSetupTimer", false, `
+	Pause the benchmark's timer during reader/writer setup
+	for truer results, but increase the run time (~10x slower).
+
+	Makes for slower benchmarks but reports fewer allocations
+	and less memory: creating the reader and writer adds
+	allocations and consumes memory.
+
+	Consider using a small-ish benchtime (e.g., -benchtime=1000x)
+	to run more quickly but still get true results for allocations
+	and memory.
+	`)
+
 const benchData = `
-A,B,C,D,E
-1,2,3,4,5
-a,b,c,d,e
-1,2,3,4,5
-a,b,c,d,e
-1,2,3,4,5
-a,b,c,d,e
-1,2,3,4,5
-a,b,c,d,e
-1,2,3,4,5
-a,b,c,d,e
+A
+0
+1
+2
+3
+4
+5
+6
+7
+8
+9
 `
 
 func benchSetup(b *testing.B) (*InputCsv, *OutputCsv) {
-	b.StopTimer()
-	defer b.StartTimer()
+	if *pauseSetupTimerFlag {
+		b.StopTimer()
+		defer b.StartTimer()
+	}
 
 	ic := new(InputCsv)
 	ic.bufReader = bufio.NewReader(
