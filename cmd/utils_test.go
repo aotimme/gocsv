@@ -1,6 +1,9 @@
 package cmd
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestGetIndicesForColumns(t *testing.T) {
 	testCases := []struct {
@@ -97,5 +100,28 @@ func TestInvalidGetDelimiterFromString(t *testing.T) {
 				t.Errorf("Expected an error for delimiter \"%s\" but instead got rune \"%#U\"", tt.delimiter, delimiterRune)
 			}
 		})
+	}
+}
+
+func TestUtils_adder(t *testing.T) {
+	row := []string{"a", "b"}
+
+	testCases := []struct {
+		prepend bool
+		want    []string
+	}{
+		{true, []string{"0", "a", "b"}},
+		{false, []string{"a", "b", "0"}},
+	}
+
+	for _, tc := range testCases {
+		outRow := make([]string, len(row)+1)
+		add := adder(outRow, tc.prepend)
+
+		add(row, "0")
+
+		if !slices.Equal(outRow, tc.want) {
+			t.Errorf("prepend=%-5t got %v; want %v", tc.prepend, outRow, tc.want)
+		}
 	}
 }

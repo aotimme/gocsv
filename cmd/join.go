@@ -60,39 +60,37 @@ func (sub *JoinSubcommand) Run(args []string) {
 	}
 
 	inputCsvs := GetInputCsvsOrPanic(args, 2)
+	outputCsv := NewOutputCsvFromInputCsvs(inputCsvs)
+	defer outputCsv.FlushOrPanic()
 
 	if sub.left {
-		LeftJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		LeftJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else if sub.right {
-		RightJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		RightJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else if sub.outer {
-		OuterJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		OuterJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	} else {
-		InnerJoin(inputCsvs[0], inputCsvs[1], columns[0], columns[1])
+		InnerJoin(inputCsvs[0], inputCsvs[1], outputCsv, columns[0], columns[1])
 	}
 }
 
-func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	leftHeader, err := leftInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
 	leftColIndex := GetIndexForColumnOrPanic(leftHeader, leftColname)
-	numLeftColumns := len(leftHeader)
 
 	rightCsv := NewInMemoryCsvFromInputCsv(rightInputCsv)
 	rightColIndex := GetIndexForColumnOrPanic(rightCsv.header, rightColname)
-	numRightColumns := len(rightCsv.header)
 	rightCsv.Index(rightColIndex)
 
-	shellRow := make([]string, numLeftColumns+numRightColumns)
-
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
+	outRow := make([]string, len(leftHeader)+len(rightCsv.header))
+	concat := concatter(outRow)
 
 	// Write header.
-	concat(shellRow, leftHeader, rightCsv.header)
-	outputCsv.Write(shellRow)
+	concat(leftHeader, rightCsv.header)
+	outputCsv.Write(outRow)
 
 	// Write inner-joined rows.
 	for {
@@ -107,35 +105,32 @@ func InnerJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 		rightRows := rightCsv.GetRowsMatchingIndexedColumn(row[leftColIndex])
 		if len(rightRows) > 0 {
 			for _, rightRow := range rightRows {
-				concat(shellRow, row, rightRow)
-				outputCsv.Write(shellRow)
+				concat(row, rightRow)
+				outputCsv.Write(outRow)
 			}
 		}
 	}
 }
 
-func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	leftHeader, err := leftInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
 	leftColIndex := GetIndexForColumnOrPanic(leftHeader, leftColname)
-	numLeftColumns := len(leftHeader)
 
 	rightCsv := NewInMemoryCsvFromInputCsv(rightInputCsv)
 	rightColIndex := GetIndexForColumnOrPanic(rightCsv.header, rightColname)
-	numRightColumns := len(rightCsv.header)
 	rightCsv.Index(rightColIndex)
 
-	emptyRightRow := make([]string, numRightColumns)
-	shellRow := make([]string, numLeftColumns+numRightColumns)
+	emptyRightRow := make([]string, len(rightCsv.header))
 
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
+	outRow := make([]string, len(leftHeader)+len(rightCsv.header))
+	concat := concatter(outRow)
 
 	// Write header.
-	concat(shellRow, leftHeader, rightCsv.header)
-	outputCsv.Write(shellRow)
+	concat(leftHeader, rightCsv.header)
+	outputCsv.Write(outRow)
 
 	// Write left-joined rows.
 	for {
@@ -150,38 +145,35 @@ func LeftJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname s
 		rightRows := rightCsv.GetRowsMatchingIndexedColumn(row[leftColIndex])
 		if len(rightRows) > 0 {
 			for _, rightRow := range rightRows {
-				concat(shellRow, row, rightRow)
-				outputCsv.Write(shellRow)
+				concat(row, rightRow)
+				outputCsv.Write(outRow)
 			}
 		} else {
-			concat(shellRow, row, emptyRightRow)
-			outputCsv.Write(shellRow)
+			concat(row, emptyRightRow)
+			outputCsv.Write(outRow)
 		}
 	}
 }
 
-func RightJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func RightJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	rightHeader, err := rightInputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
 	rightColIndex := GetIndexForColumnOrPanic(rightHeader, rightColname)
-	numRightColumns := len(rightHeader)
 
 	leftCsv := NewInMemoryCsvFromInputCsv(leftInputCsv)
 	leftColIndex := GetIndexForColumnOrPanic(leftCsv.header, leftColname)
 	leftCsv.Index(leftColIndex)
-	numLeftColumns := len(leftCsv.header)
 
-	emptyLeftRow := make([]string, numLeftColumns)
-	shellRow := make([]string, numLeftColumns+numRightColumns)
+	emptyLeftRow := make([]string, len(leftCsv.header))
 
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
+	outRow := make([]string, len(leftCsv.header)+len(rightHeader))
+	concat := concatter(outRow)
 
 	// Write header.
-	concat(shellRow, leftCsv.header, rightHeader)
-	outputCsv.Write(shellRow)
+	concat(leftCsv.header, rightHeader)
+	outputCsv.Write(outRow)
 
 	// Write right-joined rows.
 	for {
@@ -196,17 +188,17 @@ func RightJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 		leftRows := leftCsv.GetRowsMatchingIndexedColumn(row[rightColIndex])
 		if len(leftRows) > 0 {
 			for _, leftRow := range leftRows {
-				concat(shellRow, leftRow, row)
-				outputCsv.Write(shellRow)
+				concat(leftRow, row)
+				outputCsv.Write(outRow)
 			}
 		} else {
-			concat(shellRow, emptyLeftRow, row)
-			outputCsv.Write(shellRow)
+			concat(emptyLeftRow, row)
+			outputCsv.Write(outRow)
 		}
 	}
 }
 
-func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname string) {
+func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, outputCsv OutputCsvWriter, leftColname, rightColname string) {
 	// Basically do a left join and then append any rows from the right table
 	// that weren't already included.
 
@@ -215,26 +207,23 @@ func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 		ExitWithError(err)
 	}
 	leftColIndex := GetIndexForColumnOrPanic(leftHeader, leftColname)
-	numLeftColumns := len(leftHeader)
 
 	rightCsv := NewInMemoryCsvFromInputCsv(rightInputCsv)
 	rightColIndex := GetIndexForColumnOrPanic(rightCsv.header, rightColname)
-	numRightColumns := len(rightCsv.header)
 	rightCsv.Index(rightColIndex)
 
-	emptyLeftRow := make([]string, numLeftColumns)
-	emptyRightRow := make([]string, numRightColumns)
-	shellRow := make([]string, numLeftColumns+numRightColumns)
+	emptyLeftRow := make([]string, len(leftHeader))
+	emptyRightRow := make([]string, len(rightCsv.header))
 
 	// whether the row in the right column has been included already.
 	rightIncludeStatus := make([]bool, len(rightCsv.rows))
 
-	outputCsv := NewOutputCsvFromInputCsvs([]*InputCsv{leftInputCsv, rightInputCsv})
-	defer outputCsv.FlushOrPanic()
+	outRow := make([]string, len(leftHeader)+len(rightCsv.header))
+	concat := concatter(outRow)
 
 	// Write header.
-	concat(shellRow, leftHeader, rightCsv.header)
-	outputCsv.Write(shellRow)
+	concat(leftHeader, rightCsv.header)
+	outputCsv.Write(outRow)
 
 	// Write left-joined rows.
 	for {
@@ -250,12 +239,12 @@ func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 		if len(rightRowIndices) > 0 {
 			for _, rightRowIndex := range rightRowIndices {
 				rightIncludeStatus[rightRowIndex] = true
-				concat(shellRow, row, rightCsv.rows[rightRowIndex])
-				outputCsv.Write(shellRow)
+				concat(row, rightCsv.rows[rightRowIndex])
+				outputCsv.Write(outRow)
 			}
 		} else {
-			concat(shellRow, row, emptyRightRow)
-			outputCsv.Write(shellRow)
+			concat(row, emptyRightRow)
+			outputCsv.Write(outRow)
 		}
 	}
 
@@ -264,7 +253,16 @@ func OuterJoin(leftInputCsv, rightInputCsv *InputCsv, leftColname, rightColname 
 		if rightIncludeStatus[i] {
 			continue
 		}
-		concat(shellRow, emptyLeftRow, row)
-		outputCsv.Write(shellRow)
+		concat(emptyLeftRow, row)
+		outputCsv.Write(outRow)
+	}
+}
+
+// concatter returns a func that concatenates
+// input rows a and b into outRow.
+func concatter(outRow []string) func(a, b []string) {
+	return func(a, b []string) {
+		copy(outRow, a)
+		copy(outRow[len(a):], b)
 	}
 }

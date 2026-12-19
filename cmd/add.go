@@ -54,33 +54,25 @@ func (sub *AddSubcommand) RunAdd(inputCsv *InputCsv, outputCsvWriter OutputCsvWr
 }
 
 func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *template.Template, name string, prepend bool) {
+
 	// Read and write header.
 	header, err := inputCsv.Read()
 	if err != nil {
 		ExitWithError(err)
 	}
 
-	numInputColumns := len(header)
-	shellRow := make([]string, numInputColumns+1)
-	if prepend {
-		shellRow[0] = name
-		for i, elem := range header {
-			shellRow[i+1] = elem
-		}
-	} else {
-		copy(shellRow, header)
-		shellRow[numInputColumns] = name
-	}
-	outputCsvWriter.Write(shellRow)
+	outRow := make([]string, len(header)+1)
+	add := adder(outRow, prepend)
+
+	add(header, name)
+	outputCsvWriter.Write(outRow)
 
 	// Create the holding map for the template data.
 	templateData := make(map[string]string)
 
 	// Write rows with template.
-	index := 1
-	for {
+	for index := 1; ; index++ {
 		templateData["index"] = strconv.Itoa(index)
-		index++
 
 		row, err := inputCsv.Read()
 		if err != nil {
@@ -90,6 +82,7 @@ func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *templa
 				ExitWithError(err)
 			}
 		}
+
 		for i, elem := range row {
 			templateData[header[i]] = elem
 		}
@@ -101,16 +94,7 @@ func AddColumn(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, tmpl *templa
 		}
 
 		newElem := rendered.String()
-
-		if prepend {
-			shellRow[0] = newElem
-			for i, elem := range row {
-				shellRow[i+1] = elem
-			}
-		} else {
-			copy(shellRow, row)
-			shellRow[numInputColumns] = newElem
-		}
-		outputCsvWriter.Write(shellRow)
+		add(row, newElem)
+		outputCsvWriter.Write(outRow)
 	}
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"slices"
 
 	"github.com/aotimme/gocsv/csv"
 )
@@ -100,13 +101,6 @@ func GetInputCsvsOrPanic(filenames []string, numInputCsvs int) (csvs []*InputCsv
 }
 
 func GetInputCsvs(filenames []string, numInputCsvs int) (csvs []*InputCsv, err error) {
-	hasDash := false
-	for _, filename := range filenames {
-		if filename == "-" {
-			hasDash = true
-			break
-		}
-	}
 	if numInputCsvs == -1 {
 		if len(filenames) == 0 {
 			csvs = make([]*InputCsv, 1)
@@ -138,7 +132,7 @@ func GetInputCsvs(filenames []string, numInputCsvs int) (csvs []*InputCsv, err e
 			return
 		}
 		if len(filenames) == numInputCsvs-1 {
-			if hasDash {
+			if slices.Contains(filenames, "-") {
 				err = errors.New("too few inputs specified")
 				return
 			}

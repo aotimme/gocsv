@@ -41,7 +41,7 @@ func (sub *BeheadSubcommand) RunBehead(inputCsv *InputCsv, outputCsvWriter Outpu
 
 func Behead(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, numHeaders int) {
 	// Get rid of the header rows.
-	for i := 0; i < numHeaders; i++ {
+	for range numHeaders {
 		_, err := inputCsv.Read()
 		if err != nil {
 			if err == io.EOF {

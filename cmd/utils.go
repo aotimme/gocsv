@@ -211,15 +211,23 @@ func GetBaseFilenameWithoutExtension(filename string) string {
 	return strings.TrimSuffix(baseFilename, extension)
 }
 
-func concat(outrow, row1, row2 []string) {
-	i := 0
-	for _, elem := range row1 {
-		outrow[i] = elem
-		i++
+// adder returns a function that either prepends or appends
+// elem to row, inside outRow, depending on the initial value
+// of prepend.
+func adder(outRow []string, prepend bool) func(row []string, elem string) {
+	lastPos := len(outRow) - 1
+
+	if prepend {
+		return func(row []string, elem string) {
+			outRow[0] = elem
+			copy(outRow[1:], row)
+		}
+
 	}
-	for _, elem := range row2 {
-		outrow[i] = elem
-		i++
+
+	return func(row []string, elem string) {
+		copy(outRow, row)
+		outRow[lastPos] = elem
 	}
 }
 

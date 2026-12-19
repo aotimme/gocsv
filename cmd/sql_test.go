@@ -123,7 +123,7 @@ func prettify(csvData []byte) []byte {
 	widths := make([]int, nFields)
 	for _, record := range records {
 		for i, field := range record {
-			widths[i] = max(len(field), widths[i])
+			widths[i] = max(widths[i], len(field))
 		}
 	}
 

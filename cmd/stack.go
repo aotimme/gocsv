@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"io"
+	"slices"
 )
 
 type StackSubcommand struct {
@@ -78,17 +79,9 @@ func StackFiles(inputCsvs []*InputCsv, groupName string, groups []string) {
 		headers[i] = header
 	}
 	firstHeader := headers[0]
-	for i, header := range headers {
-		if i == 0 {
-			continue
-		}
-		if len(firstHeader) != len(header) {
+	for _, header := range headers[1:] {
+		if !slices.Equal(header, firstHeader) {
 			ExitWithError(errors.New("headers do not match"))
-		}
-		for j, elem := range firstHeader {
-			if elem != header[j] {
-				ExitWithError(errors.New("headers do not match"))
-			}
 		}
 	}
 	if shouldAppendGroup {

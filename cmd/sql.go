@@ -78,7 +78,7 @@ func (sub *SqlSubcommand) RunSql(inputCsvs []*InputCsv, outputCsvWriter OutputCs
 	outputCsvWriter.Write(columns)
 
 	// See: https://stackoverflow.com/a/14500756
-	readRow := make([]interface{}, len(columns))
+	readRow := make([]any, len(columns))
 	writeRow := make([]sql.NullString, len(columns))
 	for i := range writeRow {
 		readRow[i] = &writeRow[i]
@@ -104,8 +104,9 @@ func (sub *SqlSubcommand) RunSql(inputCsvs []*InputCsv, outputCsvWriter OutputCs
 func PopulateSqlTable(db *sql.DB, inputCsv *InputCsv) {
 	tableName := inputCsv.Name()
 	imc := NewInMemoryCsvFromInputCsv(inputCsv)
-	allVariables := make([]interface{}, 2*len(imc.header)+1)
-	createStatement := "CREATE TABLE %s("
+	allVariables := make([]any, 2*len(imc.header)+1)
+	var createStatement strings.Builder
+	createStatement.WriteString("CREATE TABLE %s(")
 	escapedTableName := escapeSqlName(tableName)
 	allVariables[0] = escapedTableName
 
@@ -116,13 +117,13 @@ func PopulateSqlTable(db *sql.DB, inputCsv *InputCsv) {
 		columnType := imc.InferType(i)
 		allVariables[2*i+2] = ColumnTypeToSqliteType(columnType)
 		if i > 0 {
-			createStatement += ", "
+			createStatement.WriteString(", ")
 		}
-		createStatement += "%s %s NULL"
+		createStatement.WriteString("%s %s NULL")
 	}
-	createStatement += ");"
+	createStatement.WriteString(");")
 	// Unfortunately using `db.Prepare` with `?` variables wouldn't work
-	preparedStatement := fmt.Sprintf(createStatement, allVariables...)
+	preparedStatement := fmt.Sprintf(createStatement.String(), allVariables...)
 	_, err := db.Exec(preparedStatement)
 	if err != nil {
 		ExitWithError(err)
@@ -139,7 +140,7 @@ func PopulateSqlTable(db *sql.DB, inputCsv *InputCsv) {
 	if err != nil {
 		ExitWithError(err)
 	}
-	valuesRow := make([]interface{}, len(imc.header))
+	valuesRow := make([]any, len(imc.header))
 	for _, row := range imc.rows {
 		for i, elem := range row {
 			valuesRow[i] = elem

@@ -42,8 +42,8 @@ func (sub *HeadSubcommand) RunHead(inputCsv *InputCsv, outputCsvWriter OutputCsv
 		return
 	}
 
-	if strings.HasPrefix(sub.numRowsStr, "+") {
-		sub.numRowsStr = strings.TrimPrefix(sub.numRowsStr, "+")
+	if after, ok := strings.CutPrefix(sub.numRowsStr, "+"); ok {
+		sub.numRowsStr = after
 		numRows, err := strconv.Atoi(sub.numRowsStr)
 		if err != nil {
 			ExitWithError(err)

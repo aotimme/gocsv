@@ -35,7 +35,7 @@ func DescribeCsv(inputCsv *InputCsv) {
 	fmt.Printf("  Columns: %d\n", numColumns)
 	fmt.Println("Columns:")
 
-	for i := 0; i < numColumns; i++ {
+	for i := range numColumns {
 		columnType := imc.InferType(i)
 		fmt.Printf("  %d: %s\n", i+1, imc.header[i])
 		fmt.Printf("    Type: %s\n", ColumnTypeToString(columnType))

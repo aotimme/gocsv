@@ -48,7 +48,7 @@ func TestCommandErrorsFlushBufferedRows(t *testing.T) {
 				var input, want strings.Builder
 				input.WriteString("Name,Value\n")
 				want.WriteString("Name\n")
-				for i := 0; i < numRows; i++ {
+				for i := range numRows {
 					name := strconv.Itoa(i)
 					input.WriteString(name + ",1\n")
 					want.WriteString(name + "\n")
