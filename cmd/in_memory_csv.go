@@ -28,6 +28,9 @@ func NewInMemoryCsvFromInputCsv(inputCsv *InputCsv) *InMemoryCsv {
 	if err != nil {
 		ExitWithError(err)
 	}
+	if len(rows) == 0 {
+		ExitWithError(io.EOF)
+	}
 	imc.header = rows[0]
 	imc.rows = rows[1:]
 	imc.isIndexed = false

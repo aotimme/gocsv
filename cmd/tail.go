@@ -62,6 +62,9 @@ func TailFromBottom(inputCsv *InputCsv, outputCsvWriter OutputCsvWriter, numRows
 	if err != nil {
 		ExitWithError(err)
 	}
+	if len(rows) == 0 {
+		ExitWithError(io.EOF)
+	}
 
 	// Write header.
 	outputCsvWriter.Write(rows[0])
