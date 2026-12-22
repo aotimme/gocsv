@@ -135,3 +135,34 @@ func TestSplitClosesCompletedFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestCommandsReportEmptyInput(t *testing.T) {
+	for _, args := range [][]string{
+		{"tail", "-n", "1"},
+		{"head", "-n", "+1"},
+		{"describe"},
+		{"stats"},
+		{"transpose"},
+		{"sort", "-c", "1"},
+		{"sample", "-n", "1"},
+		{"unique", "-c", "1", "--count"},
+		{"view"},
+		{"sql", "-q", "SELECT * FROM stdin"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			command := commandForTest(t, args...)
+			command.Stdin = strings.NewReader("")
+			output, err := command.CombinedOutput()
+			var exitErr *exec.ExitError
+			if !errors.As(err, &exitErr) || exitErr.ExitCode() != 1 {
+				t.Fatalf("expected exit status 1, got %v; output: %s", err, output)
+			}
+			if !strings.Contains(string(output), "EOF") {
+				t.Fatalf("missing input error: %s", output)
+			}
+			if strings.Contains(string(output), "panic:") {
+				t.Fatalf("unexpected panic: %s", output)
+			}
+		})
+	}
+}
