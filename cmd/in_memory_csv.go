@@ -407,9 +407,15 @@ type IntValueCount struct {
 
 type IntValueCountByCount []IntValueCount
 
-func (a IntValueCountByCount) Len() int           { return len(a) }
-func (a IntValueCountByCount) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
-func (a IntValueCountByCount) Less(i, j int) bool { return a[i].count < a[j].count }
+func (a IntValueCountByCount) Len() int      { return len(a) }
+func (a IntValueCountByCount) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a IntValueCountByCount) Less(i, j int) bool {
+	if a[i].count != a[j].count {
+		return a[i].count < a[j].count
+	}
+	// The counts are sorted in reverse, so equal counts are listed by ascending value.
+	return a[i].value > a[j].value
+}
 
 func (imc *InMemoryCsv) FprintStatsForColumnAsFloat(w io.Writer, columnIndex int) {
 	numNulls := imc.CountNullsInColumn(columnIndex)
@@ -537,9 +543,15 @@ type FloatValueCount struct {
 
 type FloatValueCountByCount []FloatValueCount
 
-func (a FloatValueCountByCount) Len() int           { return len(a) }
-func (a FloatValueCountByCount) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
-func (a FloatValueCountByCount) Less(i, j int) bool { return a[i].count < a[j].count }
+func (a FloatValueCountByCount) Len() int      { return len(a) }
+func (a FloatValueCountByCount) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a FloatValueCountByCount) Less(i, j int) bool {
+	if a[i].count != a[j].count {
+		return a[i].count < a[j].count
+	}
+	// The counts are sorted in reverse, so equal counts are listed by ascending value.
+	return a[i].value > a[j].value
+}
 
 func (imc *InMemoryCsv) FprintStatsForColumnAsBoolean(w io.Writer, columnIndex int) {
 	numTrue := 0
@@ -712,6 +724,12 @@ type StringValueCount struct {
 
 type StringValueCountByCount []StringValueCount
 
-func (a StringValueCountByCount) Len() int           { return len(a) }
-func (a StringValueCountByCount) Swap(i, j int)      { a[i], a[j] = a[j], a[i] }
-func (a StringValueCountByCount) Less(i, j int) bool { return a[i].count < a[j].count }
+func (a StringValueCountByCount) Len() int      { return len(a) }
+func (a StringValueCountByCount) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
+func (a StringValueCountByCount) Less(i, j int) bool {
+	if a[i].count != a[j].count {
+		return a[i].count < a[j].count
+	}
+	// The counts are sorted in reverse, so equal counts are listed by ascending value.
+	return a[i].value > a[j].value
+}
