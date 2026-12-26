@@ -83,3 +83,27 @@ func TestSampleRowIndices(t *testing.T) {
 		}
 	})
 }
+
+func TestValueCountsOrder(t *testing.T) {
+	// 5 is the most frequent value, the others are listed by value.
+	ics := NewIntColumnsStats([]int64{10, 5, 9, -1, 5, 8, 7})
+	ics.CalculateValueCounts()
+	wantInts := []IntValueCount{{5, 2}, {-1, 1}, {7, 1}, {8, 1}, {9, 1}, {10, 1}}
+	if !slices.Equal(ics.valueCounts, wantInts) {
+		t.Errorf("got %v; want %v", ics.valueCounts, wantInts)
+	}
+
+	fcs := NewFloatColumnsStats([]float64{1.5, 0.5, 9.5, 1.5, 0.5, 2.5})
+	fcs.CalculateValueCounts()
+	wantFloats := []FloatValueCount{{0.5, 2}, {1.5, 2}, {2.5, 1}, {9.5, 1}}
+	if !slices.Equal(fcs.valueCounts, wantFloats) {
+		t.Errorf("got %v; want %v", fcs.valueCounts, wantFloats)
+	}
+
+	scs := NewStringColumnsStats([]string{"d", "b", "c", "a", "b"})
+	scs.CalculateValueCounts()
+	wantStrings := []StringValueCount{{"b", 2}, {"a", 1}, {"c", 1}, {"d", 1}}
+	if !slices.Equal(scs.valueCounts, wantStrings) {
+		t.Errorf("got %v; want %v", scs.valueCounts, wantStrings)
+	}
+}
