@@ -3,8 +3,8 @@ package cmd
 import (
 	"errors"
 	"flag"
+	"fmt"
 	"io"
-	"slices"
 )
 
 type StackSubcommand struct {
@@ -64,6 +64,21 @@ func (sub *StackSubcommand) Run(args []string) {
 	StackFiles(inputCsvs, groupColumnName, groups)
 }
 
+func checkStackHeader(want, got []string) error {
+	for i := range min(len(want), len(got)) {
+		if got[i] != want[i] {
+			return fmt.Errorf("column %d is %q, expected %q", i+1, got[i], want[i])
+		}
+	}
+	if len(got) < len(want) {
+		return fmt.Errorf("missing column %d (%q)", len(got)+1, want[len(got)])
+	}
+	if len(got) > len(want) {
+		return fmt.Errorf("unexpected column %d (%q)", len(want)+1, got[len(want)])
+	}
+	return nil
+}
+
 func StackFiles(inputCsvs []*InputCsv, groupName string, groups []string) {
 	shouldAppendGroup := groupName != ""
 	outputCsv := NewOutputCsvFromInputCsvs(inputCsvs)
@@ -79,9 +94,9 @@ func StackFiles(inputCsvs []*InputCsv, groupName string, groups []string) {
 		headers[i] = header
 	}
 	firstHeader := headers[0]
-	for _, header := range headers[1:] {
-		if !slices.Equal(header, firstHeader) {
-			ExitWithError(errors.New("headers do not match"))
+	for i := 1; i < len(headers); i++ {
+		if err := checkStackHeader(firstHeader, headers[i]); err != nil {
+			ExitWithError(fmt.Errorf("headers do not match in %q: %w", inputCsvs[i].Filename(), err))
 		}
 	}
 	if shouldAppendGroup {
