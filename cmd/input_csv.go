@@ -77,7 +77,14 @@ func (ic *InputCsv) Read() (row []string, err error) {
 }
 
 func (ic *InputCsv) ReadAll() (rows [][]string, err error) {
-	return ic.reader.ReadAll()
+	rows, err = ic.reader.ReadAll()
+	if err != nil {
+		return nil, err
+	}
+	if len(rows) == 0 {
+		return nil, io.EOF
+	}
+	return rows, nil
 }
 
 func (ic *InputCsv) Name() string {
